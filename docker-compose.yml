@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: superstore_db
+    restart: always
+    env_file:
+      - .env.docker
+    ports:
+      - "5433:5432"
+    # volumes:
+    #   - superstore_data:/var/lib/postgresql/data
+
+  etl:
+    build: .
+    container_name: etl_pipeline
+    depends_on:
+      - postgres
+    env_file:
+      - .env.docker
+    # volumes:
+    #   - ./data:/etl/data  # Mount local data folder
+    command: python pipeline.py
+
+volumes:
+  superstore_data:
